@@ -1,0 +1,81 @@
+{
+  "method": "help",
+  "about": "bzminer2 HTTP endpoints. GET unless noted. All responses are application/json except / and the page assets.",
+
+  "endpoints": {
+    "/": "The web dashboard (HTML). Same origin as everything below.",
+
+    "/status": {
+      "summary": "Full settings + statistics document, laid out key for key like bzminer 1.x's /status, so a mining OS written against 1.x keeps working.",
+      "note": "Absent values are 0 / false / \"\" here, NEVER null - that is 1.x's convention. The /api/* endpoints below use null instead.",
+      "units": {
+        "hashrate": "H/s  (note: /hive_status reports kH/s)",
+        "devices[].total_memory, devices[].free_memory": "bytes",
+        "devices[].clock_rate, devices[].memory_rate": "kHz, not MHz",
+        "total_memory, used_memory": "MB",
+        "total_storage, used_storage": "MB",
+        "cpu_usage": "0..1 fraction, not percent",
+        "update_frequency": "ms"
+      },
+      "device_arrays": "devices[].pool, hashrate, status, message, intensity and the rest are ARRAYS because 1.x let one device mine several pools at once. bzminer2 mines one algorithm to one pool, so each array holds exactly one entry - the device's active pool - or is empty when the device is idle.",
+      "enums": {
+        "pools[].status": "0 = disconnected, 1 = connected",
+        "devices[].status[]": "1.x EMinerStatus: 3 = Mining, 0 = NotStarted. bzminer2 reports only those two; the human-readable state is in devices[].message[].",
+        "devices[].vendor": "1.x EDeviceVendor: 0 unknown, 1 nvidia, 2 amd, 3 intel, 4 cpu",
+        "devices[].platform[]": "1.x EMiningPlatform: 1 cuda, 2 opencl, 3 cpu. bzminer2's HIP and Metal backends report 2 - the 'GPU compute API that is not CUDA' slot."
+      },
+      "keys_kept_for_compatibility": {
+        "why": "These keys exist so the 1.x key set is complete. They describe settings bzminer2 does not have, and always carry 1.x's default - do not read a value into them.",
+        "launch_on_boot": "always false",
+        "lock_config": "always false",
+        "opencl_driver_version": "always 0; bzminer2 reports one GPU driver version, in cuda_driver_version when NVIDIA is present",
+        "pools[].lhr_only, test, test_diff, test_iteration_ms, max_connection_retries, delay_before_connection_retry": "1.x pool settings; fixed at 1.x's defaults",
+        "pools[].epoch, block, invalid_solutions, message": "1.x fields with no bzminer2 source; 0 or \"\"",
+        "devices[].repair_dag, calc_dag_crc, ramp_up, cooldown_period, cpu_validate, reset_oc_dag_gen, force_opencl, dag_dev_ref": "1.x per-algo DAG settings; bzminer2 has no equivalent",
+        "devices[].lhr": "always false; bzminer2 has no LHR unlock",
+        "devices[].device_id": "always \"0x\"; the PCI device id is not in bzminer2's monitor. subsystem_id IS reported when known.",
+        "devices[].oc_power_limit_default": "always 0; the control surface exposes the power-limit range and the current value, not the board default",
+        "devices[].invalid_solutions[]": "always 0; bzminer2 buckets shares as accepted / rejected / pending, with stale as a rejected subset"
+      },
+      "differences_from_1x": {
+        "bzminer_version": "the bare version string (\"v100.03\"), not 1.x's \"BzMiner/v...\" form",
+        "pools[].url": "still an array, but always one URL: bzminer2 models each failover target as its own pool entry rather than as a list inside one",
+        "hdd_name": "the largest mounted VOLUME's label (its mount point when unlabelled), not a physical disk model - bzminer2's monitor reports volumes, which carry no model string",
+        "used_storage, total_storage": "summed over EVERY mounted volume; 1.x reported one disk",
+        "verbosity": "bzminer2's log level (1 net, 2 debug, 3 info, 4 warn, 5 error), which is not 1.x's verbosity scale. 0 is developer trace and is held at 1 unless the miner was started with --internal-log",
+        "cpu_usage": "0 on the very first poll after startup - it is a delta between two samples, and the first request is the first sample. Correct from the second poll on.",
+        "devices[].index and uid": "unchanged from 1.x - (pci_bus << 8) | pci_device, and \"bus:device\" in decimal. A CPU sits at bus 255, as in 1.x.",
+        "devices[].mem_temp": "the memory junction temperature where a card has that sensor, otherwise the hotspot reading"
+      }
+    },
+
+    "/hive_status": {
+      "summary": "HiveOS statistics, one block per connected pool, matching bzminer 1.x.",
+      "units": "ALL hashrates are kH/s here (hs_units:\"khs\") - the opposite of /status.",
+      "arrays": "hs, temp, fan, bus_numbers and shares.ag/rg/ig are parallel and ordered by device index, GPUs only.",
+      "suffixes": "A second connected pool's block repeats every key with a \"2\" suffix, a third with \"3\", and so on - 1.x's rule."
+    },
+
+    "/help": "This document.",
+
+    "/api/snapshot": "The live mining snapshot: summary, devices, pools. bzminer2's own shape - richer than /status and with null for absent values. This is the one to build a new integration against. On a proxy (--proxy_port) every rig mining through it is a device row with backend \"remote\" and its rig name in `worker`; that rig's own cards are in `remote_devices`, each carrying `parent` = the index of its instance row in `devices`. The instance row already holds the rig's totals, so do not add its cards on top.",
+    "/api/topology": "CPU topology: packages, NUMA nodes, cores, caches, and which PUs belong to each.",
+    "/api/metrics": "Per-package and per-thread CPU clocks, temperatures and usage, plus CCD temperatures where the platform exposes them.",
+    "/api/gpus": "Static and live GPU inventory: name, architecture, PCI address, VRAM, clocks, temperatures, power, PCIe link, and current OC offsets.",
+    "/api/storage": "Mounted volumes with total and free bytes.",
+    "/api/peers": "The FARM: this rig and every other bzminer that has announced itself on the LAN, with `totals` across all of them. Each instance broadcasts its name, web port, version and totals on UDP 4014 every five seconds and drops off this list after sixteen seconds of silence. `url` is the peer's own dashboard, built from the address its announce arrived from; the row for this rig has `self: true` and an empty url. `discovery: false` means the announce is switched off here (--disable_udp) or the port could not be bound, and the list is then this rig alone.",
+    "/api/ram": "DIMM inventory: manufacturer, part number, capacity, speed, and temperature where an SPD hub reports it, plus `timings` - the memory controller's own tCL/tRCD/tRP/tRAS/tRC and secondaries, which is what the board is RUNNING rather than what the sticks are rated for.",
+    "/api/oc": {
+      "GET": "Current overclock state per controllable device. Each field reports whether the device supports it, its current value, and its allowed range. Answers {\"devices\":[]} when no device can be controlled.",
+      "POST": "Apply an overclock. Body: {\"pci_id\":\"0000:41:00\", \"core_offset_mhz\":N, \"mem_offset_mhz\":N, \"power_limit_w\":N, \"core_clock_mhz\":N, \"fan_pct\":N|\"auto\"}. Omit pci_id to target every controllable device; omit a field to leave it alone. fan_pct \"auto\" returns the fan to driver control, which is NOT 0%.",
+      "why_post": "A GET that changed a card would let a browser prefetch or a page refresh re-apply an overclock."
+    },
+    "/api/stream": "WebSocket. Pushes the same document as /api/snapshot on every snapshot, plus log events as they are emitted. No polling needed."
+  },
+
+  "notes": {
+    "cors": "Responses carry no CORS headers; poll from the same origin or from a server.",
+    "auth": "None. Bind to 127.0.0.1, or firewall the port - anyone who can reach it can apply an overclock.",
+    "http_port": "Set with --http-port / http_port in config.txt. Disable the server entirely with http_enabled false, or by removing the webui plugin - with no web plugin loaded bzminer2 never opens a port at all."
+  }
+}

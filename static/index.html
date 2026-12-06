@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0e14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mining">
+<title>Mining Control — my-rig</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0e14'/%3E%3Cpath d='M16 4l10.4 6v12L16 28 5.6 22V10z' fill='none' stroke='%233ddc84' stroke-width='2.2' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='4.2' fill='%233ddc84'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="vendor/uPlot.min.css">
+<link rel="stylesheet" href="styles.css">
+<script src="vendor/qrcode.js" defer></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+
+<header class="topbar" id="topbar">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="#161d2a"/>
+      <path d="M16 4l10.4 6v12L16 28 5.6 22V10z" fill="none" stroke="#3ddc84" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="16" cy="16" r="4.2" fill="#3ddc84"/>
+    </svg>
+    <div class="brand-text">
+      <span class="brand-name">Mining Control</span>
+      <span class="brand-rig"><span id="rig-name">my-rig</span><span id="miner-ver"></span></span>
+    </div>
+    <span class="pill" id="miner-pill" data-state="stopped"><i class="dot"></i><span id="miner-pill-text">Connecting…</span></span>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi kpi-hash">
+      <span class="kpi-label">Hashrate</span>
+      <span class="kpi-value"><span id="kpi-hash">—</span><small id="kpi-hash-unit">TH/s</small></span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">Est. CAD / day</span>
+      <span class="kpi-value" id="kpi-cad">—</span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">PRL</span>
+      <span class="kpi-value"><span id="kpi-prl">—</span><span class="kpi-delta" id="kpi-prl-chg"></span></span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">Pool</span>
+      <span class="kpi-value"><i class="pool-dot" id="kpi-pool-dot"></i><span id="kpi-latency">—</span></span>
+    </div>
+    <div class="kpi">
+      <span class="kpi-label">Uptime</span>
+      <span class="kpi-value" id="kpi-uptime">—</span>
+    </div>
+    <div class="kpi kpi-guardian" id="kpi-guardian" data-state="idle" title="Guardian">
+      <i class="gdot"></i><span id="kpi-guardian-text">Guardian</span>
+    </div>
+  </div>
+
+  <div class="actions" id="actions">
+    <button class="btn btn-primary" id="btn-start" disabled>
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg><span class="btn-text">Start</span>
+    </button>
+    <button class="btn" id="btn-stop" disabled>
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="1.5"/></svg><span class="btn-text">Stop</span>
+    </button>
+    <button class="btn" id="btn-restart" disabled>
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6"/><path d="M13 2.5v3.2H9.8"/></svg><span class="btn-text">Restart</span>
+    </button>
+    <button class="btn" id="btn-gaming" disabled title="Gaming mode: take the 5070 off mining (the 3060 keeps going) and apply your Afterburner profile">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7h11a4 4 0 0 1 3.9 4.9l-1.1 4.6a2.6 2.6 0 0 1-4.6 1L14.4 16H9.6l-1.3 1.5a2.6 2.6 0 0 1-4.6-1l-1.1-4.6A4 4 0 0 1 6.5 7z"/><path d="M7.5 10.5v3M6 12h3"/><circle cx="15.5" cy="11" r=".6" fill="currentColor"/><circle cx="17.5" cy="13" r=".6" fill="currentColor"/></svg><span class="btn-text" id="btn-gaming-text">Gaming</span>
+    </button>
+    <button class="btn" id="btn-ai" disabled title="AI mode: pause mining and load the local AI onto both GPUs">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M18.5 15.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/></svg><span class="btn-text" id="btn-ai-text">AI</span>
+    </button>
+    <button class="btn btn-ai-on" id="btn-chat" hidden title="Open the chat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20.5l1.5-4.8A8 8 0 1 1 21 12z"/></svg><span class="btn-text">Chat</span>
+    </button>
+  </div>
+  <div class="tools" id="tools">
+    <button class="btn btn-icon" id="btn-settings" title="Settings" aria-label="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- phones only: Start / Stop / Restart live here, within thumb reach (filled by js/layout.js) -->
+<nav class="phone-bar" id="phone-bar" aria-label="Miner controls" hidden></nav>
+
+<div class="banners">
+  <div class="banner banner-error" id="banner-offline" hidden>
+    <span><b>Backend unreachable</b> — retrying every 2 s. <span id="banner-offline-detail" class="mono"></span></span>
+  </div>
+  <div class="banner banner-warn" id="banner-restart" hidden>
+    <span><b>Restart required</b> — <span id="banner-restart-reasons"></span></span>
+    <button class="btn btn-sm btn-amber" id="banner-restart-btn">Restart miner</button>
+  </div>
+</div>
+
+<main class="main">
+
+  <section class="tiles" aria-label="Summary">
+    <article class="card tile" id="tile-hash">
+      <div class="tile-head"><h3>Live hashrate</h3><span class="badge" id="tile-hash-badge" hidden></span></div>
+      <div class="tile-big"><span class="big-num" id="t-hash">—</span><span class="big-unit" id="t-hash-unit">TH/s</span></div>
+      <div class="tile-lines">
+        <span>since-start avg <b id="t-hash-avg">—</b><span class="sep">·</span>pool 24 h <b id="t-hash-pool24">—</b></span>
+        <span><b id="t-acc">—</b> accepted<span class="sep">·</span><b id="t-rej">—</b> rejected<span class="sep">·</span><b id="t-stale">—</b> stale</span>
+      </div>
+      <div class="tile-spark" id="t-hash-spark"></div>
+    </article>
+
+    <article class="card tile" id="tile-power">
+      <div class="tile-head"><h3>Power &amp; efficiency</h3></div>
+      <div class="tile-big"><span class="big-num" id="t-power">—</span><span class="big-unit">W</span></div>
+      <div class="tile-lines">
+        <span><b id="t-eff">—</b> TH/s per W</span>
+        <span>limit <b id="t-power-limit">—</b><span class="sep">·</span><span id="t-power-split">—</span></span>
+      </div>
+      <div class="tile-bar"><i id="t-power-bar"></i></div>
+    </article>
+
+    <article class="card tile" id="tile-earn">
+      <div class="tile-head"><h3>Earnings</h3><span class="badge badge-warn" id="t-earn-stale" hidden>stale prices</span></div>
+      <div class="tile-big"><span class="big-num" id="t-cad-day">—</span><span class="big-unit">CAD / day</span></div>
+      <div class="tile-lines">
+        <span><b id="t-cad-month">—</b> / month<span class="sep">·</span><b id="t-cad-year">—</b> / year</span>
+        <span><b id="t-prl-day">—</b> PRL / day at <b id="t-prl-price">—</b></span>
+      </div>
+      <div class="tile-note" id="t-earn-basis">basis —</div>
+    </article>
+
+    <article class="card tile" id="tile-pool">
+      <div class="tile-head"><h3>Pool account</h3><span class="badge" id="t-acct-updated"></span></div>
+      <div class="tile-big"><span class="big-num" id="t-balance">—</span><span class="big-unit">PRL pending</span></div>
+      <div class="tile-lines">
+        <span>last payout <b id="t-last-pay">—</b></span>
+        <span>shares <b id="t-sh-good">—</b> good<span class="sep">·</span><b id="t-sh-stale">—</b> stale<span class="sep">·</span><b id="t-sh-bad">—</b> invalid</span>
+        <span>paid 24 h <b id="t-paid-24">—</b><span class="sep">·</span>7 d <b id="t-paid-7d">—</b><span class="sep">·</span>total <b id="t-paid-total">—</b></span>
+      </div>
+    </article>
+  </section>
+
+  <section class="tiles tiles-2" aria-label="Payouts and fork">
+    <article class="card tile" id="tile-payouts">
+      <div class="tile-head"><h3>Payouts (actual)</h3><span class="badge" id="p-vs-est" hidden></span></div>
+      <div class="tile-big"><span class="big-num" id="p-today">—</span><span class="big-unit">PRL today</span></div>
+      <div class="tile-lines">
+        <span>7 d <b id="p-7d">—</b><span class="sep">·</span>30 d <b id="p-30d">—</b></span>
+        <span>lifetime <b id="p-life">—</b> PRL<span class="sep">·</span>worth <b id="p-held">—</b> now</span>
+      </div>
+      <div class="pay-bars" id="p-bars" aria-label="PRL paid per day, last 14 days"></div>
+      <div class="tile-note" id="p-note">—</div>
+    </article>
+
+    <article class="card tile" id="tile-fork">
+      <div class="tile-head"><h3>Pearl FP8 fork</h3><span class="badge" id="f-badge">checking</span></div>
+      <div class="tile-big"><span class="big-num fork-big" id="f-big">—</span></div>
+      <div class="tile-lines">
+        <span>PR #311 <b id="f-pr">—</b><span class="sep">·</span>last change <b id="f-pr-upd">—</b></span>
+        <span>latest node release <b id="f-rel">—</b></span>
+      </div>
+      <div class="tile-note" id="f-note">—</div>
+    </article>
+  </section>
+
+  <section class="panel price" id="price" aria-label="Pearl price and earnings calculator">
+    <div class="price-chart-col">
+      <header class="panel-head price-head">
+        <h2>Pearl price</h2>
+        <span class="badge badge-warn" id="price-source" hidden title="CoinGecko is unreachable — showing the app's own 10-minute price samples">local samples</span>
+        <div class="seg" id="price-tabs" role="tablist">
+          <button data-v="1" class="on">24h</button>
+          <button data-v="7">7d</button>
+          <button data-v="30">30d</button>
+          <button data-v="90">90d</button>
+        </div>
+      </header>
+      <div class="price-now">
+        <div class="price-big"><span class="big-num" id="price-usd">—</span><span class="big-unit">USD</span></div>
+        <div class="price-cad"><b id="price-cad">—</b> CAD</div>
+        <span class="price-chg" id="price-chg"><b id="price-chg-val">—</b><small id="price-chg-label">24h</small></span>
+      </div>
+      <div class="chart price-chart" id="chart-price"></div>
+      <div class="price-foot">
+        <div class="legend" id="legend-price"></div>
+        <span class="muted" id="price-updated"></span>
+      </div>
+    </div>
+
+    <div class="price-calc" id="calc">
+      <header class="panel-head"><h2>Earnings calculator</h2></header>
+      <div class="calc-fields">
+        <div class="calc-field">
+          <div class="calc-label"><label for="calc-ths">Hashrate</label><button type="button" class="link" id="calc-ths-live" hidden>use the rig's</button></div>
+          <div class="calc-in"><input class="input" id="calc-ths" type="number" inputmode="decimal" min="0" step="1" placeholder="0"><span class="calc-unit">TH/s</span></div>
+        </div>
+        <div class="calc-field">
+          <div class="calc-label"><label for="calc-price">PRL price</label><button type="button" class="link" id="calc-price-live" hidden>reset to live</button></div>
+          <div class="calc-in has-prefix"><span class="calc-prefix">US$</span><input class="input" id="calc-price" type="number" inputmode="decimal" min="0" step="0.001" placeholder="0.000"></div>
+        </div>
+        <div class="calc-field">
+          <div class="calc-label"><label for="calc-fx">USD → CAD</label><button type="button" class="link" id="calc-fx-live" hidden>reset to live</button></div>
+          <div class="calc-in"><input class="input" id="calc-fx" type="number" inputmode="decimal" min="0" step="0.001" placeholder="1.000"></div>
+        </div>
+      </div>
+      <table class="calc-table">
+        <thead><tr><th></th><th>PRL</th><th>CAD</th><th>USD</th></tr></thead>
+        <tbody>
+          <tr><td>Day</td><td class="calc-prl" id="calc-prl-day">—</td><td class="calc-cad" id="calc-cad-day">—</td><td class="calc-usd" id="calc-usd-day">—</td></tr>
+          <tr><td>Week</td><td class="calc-prl" id="calc-prl-week">—</td><td class="calc-cad" id="calc-cad-week">—</td><td class="calc-usd" id="calc-usd-week">—</td></tr>
+          <tr><td>Month</td><td class="calc-prl" id="calc-prl-month">—</td><td class="calc-cad" id="calc-cad-month">—</td><td class="calc-usd" id="calc-usd-month">—</td></tr>
+        </tbody>
+      </table>
+      <p class="calc-note" id="calc-note">After the 1 % miner fee · month = 30.44 days · assumes today's network difficulty and block reward.</p>
+    </div>
+  </section>
+
+  <section class="panel diff" id="difficulty" aria-label="Network difficulty">
+    <header class="panel-head price-head">
+      <h2>Network difficulty</h2>
+      <div class="seg" id="diff-tabs" role="tablist">
+        <button data-v="1">24h</button>
+        <button data-v="7" class="on">7d</button>
+        <button data-v="30">30d</button>
+        <button data-v="0">All</button>
+      </div>
+    </header>
+    <div class="price-now">
+      <div class="price-big"><span class="big-num" id="diff-now">—</span><span class="big-unit" id="diff-unit"></span></div>
+      <span class="price-chg" id="diff-chg" title=""><b id="diff-chg-val">—</b><small id="diff-chg-label">7d</small></span>
+    </div>
+    <div class="diff-stats">
+      <span>24 h <b id="diff-1d">—</b></span>
+      <span>7 d <b id="diff-7d">—</b></span>
+      <span>30 d <b id="diff-30d">—</b></span>
+      <span title="Same hashrate and price: PRL per day moves opposite to difficulty">your PRL / day vs 7 d ago <b id="diff-earn">—</b></span>
+      <span>network <b id="diff-net">—</b></span>
+      <span>avg block <b id="diff-bt">—</b></span>
+    </div>
+    <div class="chart diff-chart" id="chart-diff"></div>
+    <div class="price-foot">
+      <div class="legend" id="legend-diff"></div>
+      <span class="muted" id="diff-updated"></span>
+    </div>
+  </section>
+
+  <section class="gpus" id="gpu-grid" aria-label="GPUs"></section>
+
+  <section class="panel charts" id="charts" aria-label="History">
+    <header class="panel-head">
+      <h2>History</h2>
+      <div class="seg" id="range-tabs" role="tablist">
+        <button data-v="1h" class="on">1h</button>
+        <button data-v="6h">6h</button>
+        <button data-v="24h">24h</button>
+        <button data-v="7d">7d</button>
+      </div>
+    </header>
+    <div class="chart-block">
+      <div class="chart-head"><h3>Hashrate</h3><div class="legend" id="legend-hash"></div></div>
+      <div class="chart" id="chart-hash"></div>
+    </div>
+    <div class="chart-block">
+      <div class="chart-head">
+        <h3>Temperatures</h3>
+        <label class="check"><input type="checkbox" id="chart-power-toggle"> Show power</label>
+        <div class="legend" id="legend-temp"></div>
+      </div>
+      <div class="chart" id="chart-temp"></div>
+    </div>
+  </section>
+
+  <div class="row-2">
+    <section class="panel" id="profiles" aria-label="Profiles">
+      <header class="panel-head">
+        <h2>Profiles</h2>
+        <button class="btn btn-sm" id="profile-save-as">Save current as…</button>
+      </header>
+      <div class="chips" id="profile-chips"></div>
+      <div class="profile-table-wrap" id="profile-table"></div>
+      <div class="profile-diff" id="profile-diff" hidden></div>
+      <div class="profile-actions" id="profile-actions" hidden>
+        <button class="btn btn-primary" id="profile-apply">Apply</button>
+        <span class="status-line" id="profile-status"></span>
+      </div>
+    </section>
+
+    <section class="panel" id="guardian" aria-label="Guardian">
+      <header class="panel-head">
+        <h2>Guardian</h2>
+        <span class="pill" id="guardian-pill" data-state="idle"><i class="dot"></i><span id="guardian-pill-text">idle</span></span>
+        <label class="switch" title="Guardian enabled"><input type="checkbox" id="guardian-enabled"><span class="switch-track"></span></label>
+      </header>
+      <div class="guardian-status">
+        <div class="stat"><span class="stat-label">Restarts / hour</span><span class="stat-value" id="g-restarts">—</span></div>
+        <div class="stat"><span class="stat-label">Last check</span><span class="stat-value" id="g-lastcheck">—</span></div>
+        <div class="stat"><span class="stat-label">Last action</span><span class="stat-value small" id="g-lastaction" title="">—</span></div>
+        <div class="stat"><span class="stat-label">Auto-heal</span><span class="stat-value small" id="g-heal" title="">—</span></div>
+      </div>
+      <form class="guardian-form" id="guardian-form" autocomplete="off">
+        <label class="field-inline">Check interval (s)<input class="input num-in" type="number" name="check_interval_s" min="2" max="120" step="1"></label>
+        <label class="field-inline">Stall after (s)<input class="input num-in" type="number" name="stall_seconds" min="30" max="1800" step="10"></label>
+        <label class="field-inline">Stall power fraction<input class="input num-in" type="number" name="stall_power_fraction" min="0.1" max="0.95" step="0.05"></label>
+        <label class="field-inline">API timeout (s)<input class="input num-in" type="number" name="api_timeout_restart_s" min="10" max="600" step="5"></label>
+        <label class="field-inline">Pool offline (s)<input class="input num-in" type="number" name="pool_disconnect_restart_s" min="60" max="7200" step="30"></label>
+        <label class="field-inline">Max restarts / hour<input class="input num-in" type="number" name="max_restarts_per_hour" min="1" max="20" step="1"></label>
+        <label class="field-inline">Step-down (MHz)<input class="input num-in" type="number" name="step_down_mhz" min="0" max="200" step="5"></label>
+        <label class="field-inline">Min core offset<input class="input num-in" type="number" name="min_core_offset" min="-300" max="500" step="5"></label>
+        <label class="field-inline">Heal if slower by (%)<input class="input num-in" type="number" name="heal_drop_pct" min="3" max="50" step="1"></label>
+        <label class="field-inline">…for (min)<input class="input num-in" type="number" name="heal_minutes" min="3" max="120" step="1"></label>
+        <div class="guardian-actions">
+          <button class="btn btn-sm btn-primary" type="submit" id="guardian-save" disabled>Save thresholds</button>
+          <button class="btn btn-sm btn-ghost" type="button" id="guardian-revert" hidden>Discard</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <section class="panel" id="events" aria-label="Events and log">
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-tab="events" role="tab">Events<span class="count" id="events-count">0</span></button>
+      <button class="tab" data-tab="log" role="tab">Miner log</button>
+      <div class="tab-tools" id="events-tools">
+        <select class="input" id="ev-level"><option value="">All levels</option><option value="info">Info</option><option value="warn">Warn</option><option value="error">Error</option></select>
+        <select class="input" id="ev-source"><option value="">All sources</option><option value="miner">Miner</option><option value="guardian">Guardian</option><option value="user">User</option><option value="system">System</option></select>
+        <input class="input" id="ev-filter" type="search" placeholder="Filter…">
+      </div>
+      <div class="tab-tools" id="log-tools" hidden>
+        <label class="check"><input type="checkbox" id="log-autoscroll" checked> Auto-scroll</label>
+      </div>
+    </div>
+    <div id="events-pane"><div class="events-list" id="events-list"></div></div>
+    <div id="log-pane" hidden><pre class="log" id="log-pre"></pre></div>
+  </section>
+
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Settings" aria-hidden="true">
+  <header class="drawer-head">
+    <h2>Settings</h2>
+    <button class="btn btn-icon btn-ghost" id="drawer-close" aria-label="Close">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+    </button>
+  </header>
+  <div class="drawer-body">
+  <form class="drawer-form" id="settings-form" autocomplete="off">
+    <div class="drawer-section">
+      <h3>Pool &amp; wallet</h3>
+      <div class="field"><label for="s-wallet">Wallet</label><input class="input mono" id="s-wallet" name="wallet" spellcheck="false"></div>
+      <div class="field-row">
+        <div class="field"><label for="s-worker">Worker</label><input class="input" id="s-worker" name="worker" spellcheck="false"></div>
+        <div class="field"><label for="s-safety">Safety max temp (°C)</label><input class="input" id="s-safety" name="max_temp_c" type="number" min="60" max="95" step="1"></div>
+      </div>
+      <div class="field"><label for="s-pool">Pool URL</label><input class="input mono" id="s-pool" name="pool_url" spellcheck="false"></div>
+    </div>
+    <div class="drawer-section">
+      <h3>Startup</h3>
+      <label class="switch-row"><span class="switch-text">Autostart mining<small>Start the miner when the control server starts</small></span><span class="switch"><input type="checkbox" name="autostart_mining"><span class="switch-track"></span></span></label>
+      <label class="switch-row"><span class="switch-text">Start with Windows<small>Scheduled task "Pearl Mining Control" at logon</small></span><span class="switch"><input type="checkbox" id="s-autostart-task"><span class="switch-track"></span></span></label>
+      <label class="switch-row"><span class="switch-text">Show miner console<small>Open the miner in its own window (next start)</small></span><span class="switch"><input type="checkbox" name="show_miner_console"><span class="switch-track"></span></span></label>
+    </div>
+    <p class="muted" id="settings-note">Wallet, worker, pool and safety changes take effect after a miner restart.</p>
+  </form>
+
+  <section class="drawer-section phone-access" id="phone-access" aria-label="Phone access">
+    <h3>Phone access</h3>
+    <label class="switch-row">
+      <span class="switch-text">Phone access on home Wi-Fi<small id="pa-sub">Second listener on the LAN, PIN protected. No cloud.</small></span>
+      <span class="switch"><input type="checkbox" id="pa-enabled" disabled><span class="switch-track"></span></span>
+    </label>
+    <div class="pa-alert pa-alert-warn" id="pa-nopin" hidden>Phone access is on but <b>no PIN is set</b> — phones cannot log in until you set one below.</div>
+    <div class="pa-alert pa-alert-error" id="pa-unavailable" hidden></div>
+    <div class="pa-alert pa-alert-info" id="pa-readonly" hidden>You are on the phone. The toggle, PIN and widget token can only be changed in the app on the PC.</div>
+    <div class="pa-badges" id="pa-badges">
+      <span class="badge" id="pa-badge-pin">PIN —</span>
+      <span class="badge" id="pa-badge-listen">listener —</span>
+      <span class="badge" id="pa-badge-fw">firewall rule —</span>
+    </div>
+
+    <div class="pa-url-block" id="pa-url-block" hidden>
+      <div class="pa-url-label">Open on the phone</div>
+      <a class="pa-url" id="pa-url" href="#" target="_blank" rel="noopener">—</a>
+      <div class="pa-qr" id="pa-qr" aria-label="QR code of the phone URL"></div>
+      <p class="muted">Same Wi-Fi as this PC (not the guest network). Scan the code or type the address, unlock with the PIN, then add the page to the home screen from the browser menu.</p>
+    </div>
+
+    <form class="pa-pin" id="pa-pin-form" autocomplete="off">
+      <div class="pa-pin-head">
+        <span class="pa-pin-title" id="pa-pin-title">Set PIN</span>
+        <span class="muted">4–8 digits. The current PIN is never shown.</span>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="pa-pin1">New PIN</label><input class="input" id="pa-pin1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password" spellcheck="false"></div>
+        <div class="field"><label for="pa-pin2">Repeat</label><input class="input" id="pa-pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password" spellcheck="false"></div>
+      </div>
+      <div class="pa-row">
+        <button class="btn btn-primary" id="pa-pin-save" type="submit" disabled>Save PIN</button>
+        <span class="status-line" id="pa-pin-status"></span>
+      </div>
+    </form>
+
+    <div class="pa-widget" id="pa-widget-block" hidden>
+      <div class="field">
+        <label for="pa-widget-url">Widget URL (KWGT, read-only JSON)</label>
+        <div class="pa-copy-row">
+          <input class="input mono" id="pa-widget-url" readonly spellcheck="false">
+          <button class="btn" id="pa-widget-copy" type="button">Copy</button>
+        </div>
+      </div>
+      <div class="pa-row">
+        <button class="btn btn-sm btn-ghost" id="pa-widget-regen" type="button">Regenerate token</button>
+        <span class="muted">A new token breaks widgets that use the old URL.</span>
+      </div>
+    </div>
+
+    <p class="muted pa-howto">
+      <b>How to:</b> turn phone access on and set a PIN here. On the phone, join the same Wi-Fi, scan the QR code, unlock with the PIN and add the page to the home screen
+      (Samsung Internet: ⋮ → Add page to → Home screen · Chrome: ⋮ → Add to Home screen). The KWGT widget, one-tap Start/Stop and troubleshooting are in
+      <span class="mono">C:\Mining\control\PHONE.md</span>.
+    </p>
+    <button class="btn btn-ghost pa-logout" id="pa-logout" type="button" hidden>Sign out on this phone</button>
+  </section>
+  </div>
+  <footer class="drawer-foot">
+    <button class="btn btn-primary" id="settings-save" disabled>Save</button>
+    <button class="btn btn-ghost" id="settings-revert">Discard</button>
+    <span class="spacer"></span>
+    <span class="status-line" id="settings-status"></span>
+  </footer>
+</aside>
+
+<div id="modal-root"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<template id="tpl-gpu-card">
+  <article class="card gpu" data-state="idle">
+    <header class="gpu-head">
+      <div class="gpu-title">
+        <button class="gpu-label" type="button" title="Click to rename">
+          <span class="gpu-label-text">GPU</span>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 2.5l2 2L6 12H4v-2z"/></svg>
+        </button>
+        <input class="input gpu-label-input" type="text" maxlength="32" hidden>
+        <span class="gpu-name">—</span>
+        <span class="gpu-meta">—</span>
+      </div>
+      <div class="gpu-head-right">
+        <span class="badge gpu-source" hidden title="Miner not running — data from nvidia-smi">nvidia-smi</span>
+        <span class="pill gpu-status" data-state="idle"><i class="dot"></i><span class="pill-text">Idle</span></span>
+        <label class="switch" title="Enabled for mining"><input type="checkbox" class="gpu-enabled"><span class="switch-track"></span></label>
+      </div>
+    </header>
+
+    <div class="gpu-hero">
+      <div class="gpu-hash" title="Live hashrate over the last 60 s"><span class="big-num gpu-hash-value">0.0</span><span class="big-unit gpu-hash-unit">TH/s</span></div>
+      <div class="gpu-hash-sub">
+        <span>since-start avg <b class="gpu-avg">—</b></span>
+        <span>pool-side <b class="gpu-pool">—</b></span>
+        <span class="gpu-shares"><b class="gpu-acc">0</b> acc <span class="sep">·</span> <b class="gpu-rej">0</b> rej <span class="sep">·</span> <b class="gpu-stale">0</b> stale</span>
+      </div>
+      <div class="chips gpu-chips"></div>
+    </div>
+
+    <div class="gpu-spark">
+      <div class="spark"><span class="spark-label">Hashrate · 1 h</span><div class="spark-chart gpu-spark-hash"></div></div>
+      <div class="spark"><span class="spark-label">Core temp · 1 h</span><div class="spark-chart gpu-spark-temp"></div></div>
+    </div>
+
+    <div class="meters"></div>
+
+    <details class="gpu-tune" open>
+    <summary class="gpu-tune-summary">
+      <span class="gpu-tune-label"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 4h6M12 4h2M2 8h2M8 8h6M2 12h8M14 12h0"/><circle cx="10" cy="4" r="1.6"/><circle cx="6" cy="8" r="1.6"/><circle cx="12" cy="12" r="1.6"/></svg>Tune</span>
+      <span class="gpu-tune-brief"></span>
+      <i class="gpu-tune-dirty" hidden></i>
+      <svg class="gpu-tune-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+    </summary>
+    <div class="gpu-controls">
+      <div class="ctl">
+        <div class="ctl-head">
+          <label>Power limit</label>
+          <span class="ctl-val"><output class="ctl-power-out">—</output><span class="ctl-hint ctl-power-hint"></span></span>
+        </div>
+        <div class="slider"><input type="range" class="ctl-power" step="5"><i class="slider-mark ctl-power-mark"></i></div>
+      </div>
+      <div class="ctl">
+        <div class="ctl-head">
+          <label>Core offset</label>
+          <span class="ctl-val"><input type="number" class="input num-in ctl-core-num" step="5"><span class="ctl-unit">MHz</span></span>
+        </div>
+        <div class="slider"><input type="range" class="ctl-core" step="5"><i class="slider-mark ctl-core-mark"></i></div>
+      </div>
+      <div class="ctl">
+        <div class="ctl-head">
+          <label>Memory offset</label>
+          <span class="ctl-val"><input type="number" class="input num-in ctl-mem-num" step="50"><span class="ctl-unit">MHz</span></span>
+        </div>
+        <div class="slider"><input type="range" class="ctl-mem" step="50"><i class="slider-mark ctl-mem-mark"></i></div>
+      </div>
+      <div class="ctl ctl-fan">
+        <div class="ctl-head">
+          <label>Fan</label>
+          <div class="seg ctl-fan-mode"><button type="button" data-v="auto">Auto</button><button type="button" data-v="fixed">Fixed</button><button type="button" data-v="target">Target</button></div>
+        </div>
+        <div class="ctl-body">
+          <div class="fan-fixed" style="display:contents">
+            <div class="slider"><input type="range" class="ctl-fan-pct" min="0" max="100" step="5"></div>
+            <output class="ctl-fan-pct-out">—</output>
+          </div>
+          <div class="fan-target" hidden>
+            <label>Target <input type="number" class="input num-in ctl-fan-target" min="40" max="90" step="1"> °C</label>
+            <label>Min <input type="number" class="input num-in ctl-fan-min" min="0" max="100" step="5"> %</label>
+            <label>Max <input type="number" class="input num-in ctl-fan-max" min="0" max="100" step="5"> %</label>
+            <span class="ctl-note">Config-only — needs a miner restart</span>
+          </div>
+          <span class="fan-auto muted" hidden>Driver controls the fan curve.</span>
+        </div>
+      </div>
+      <div class="ctl-actions">
+        <button class="btn btn-primary ctl-apply" type="button" disabled>Apply</button>
+        <button class="btn btn-ghost ctl-discard" type="button" hidden>Discard</button>
+        <span class="ctl-dirty-note"></span>
+        <span class="spacer"></span>
+        <button class="btn btn-ghost btn-sm ctl-reset" type="button">Reset to defaults</button>
+      </div>
+    </div>
+    </details>
+  </article>
+</template>
+
+<!-- AI chat (Open WebUI) shown inside the app; the iframe stays loaded while hidden so the chat keeps its state -->
+<div class="chat-view" id="chat-view" hidden>
+  <div class="chat-bar">
+    <button class="btn btn-sm" id="chat-back">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg><span class="btn-text">Back</span>
+    </button>
+    <span class="chat-title">AI chat</span>
+    <span class="chat-status mono" id="chat-status"></span>
+  </div>
+  <iframe id="chat-frame" title="AI chat" allow="clipboard-read; clipboard-write; microphone"></iframe>
+</div>
+</body>
+</html>

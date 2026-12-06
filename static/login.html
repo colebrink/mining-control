@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0e14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mining">
+<title>Unlock — Mining Control</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0e14'/%3E%3Cpath d='M16 4l10.4 6v12L16 28 5.6 22V10z' fill='none' stroke='%233ddc84' stroke-width='2.2' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='4.2' fill='%233ddc84'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+  /* Same tokens as styles.css, kept inline so the login page is a single small request. */
+  :root {
+    --bg: #0b0e14; --panel: #111722; --panel-2: #161d2a; --line: #1f2836; --line-2: #2a3546;
+    --text: #e8edf5; --dim: #8a96a8; --dim-2: #5f6b7d; --accent: #3ddc84; --amber: #f5b83d; --red: #ff5d5d; --blue: #5aa7ff;
+    --font: Inter, "Segoe UI", system-ui, sans-serif; --mono: ui-monospace, Consolas, "Cascadia Mono", Menlo, monospace;
+    --radius: 12px; --radius-sm: 8px; --ease: cubic-bezier(.2, .7, .2, 1);
+    --inset: inset 0 1px 0 rgba(255, 255, 255, .035); --focus: 0 0 0 3px rgba(90, 167, 255, .28);
+    color-scheme: dark;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; height: 100%; }
+  body {
+    margin: 0; min-height: 100%; background: var(--bg); color: var(--text);
+    font-family: var(--font); font-size: 14px; line-height: 1.45; font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: calc(24px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+  .card {
+    width: min(400px, 100%);
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--inset);
+    padding: 26px 22px 22px; display: flex; flex-direction: column; gap: 18px;
+    animation: in .25s var(--ease);
+  }
+  @keyframes in { from { opacity: 0; transform: translateY(8px); } }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand svg { width: 40px; height: 40px; flex-shrink: 0; }
+  .brand-name { font-weight: 700; font-size: 18px; letter-spacing: -.01em; line-height: 1.15; }
+  .brand-rig { font-size: 12px; color: var(--dim); font-family: var(--mono); }
+  h1 { margin: 0; font-size: 15px; font-weight: 600; }
+  p { margin: 0; color: var(--dim); font-size: 13px; }
+  form { display: flex; flex-direction: column; gap: 12px; }
+  label { font-size: 12px; color: var(--dim); font-weight: 600; }
+  .pin {
+    font: inherit; font-family: var(--mono); font-size: 28px; letter-spacing: .35em; text-align: center;
+    color: var(--text); background: var(--bg); border: 1px solid var(--line-2); border-radius: var(--radius);
+    padding: 12px 10px 12px 14px; width: 100%; min-height: 60px; outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .pin:focus { border-color: rgba(90, 167, 255, .65); box-shadow: 0 0 0 3px rgba(90, 167, 255, .16); }
+  .pin::placeholder { color: var(--dim-2); letter-spacing: .2em; }
+  .pin[aria-invalid="true"] { border-color: rgba(255, 93, 93, .6); animation: shake .3s ease-in-out; }
+  @keyframes shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font: inherit; font-size: 16px; font-weight: 600; color: var(--accent);
+    background: rgba(61, 220, 132, .14); border: 1px solid rgba(61, 220, 132, .45); border-radius: var(--radius);
+    min-height: 52px; padding: 10px 16px; cursor: pointer; width: 100%;
+    transition: background .15s, border-color .15s, opacity .15s;
+  }
+  .btn:hover:not(:disabled) { background: rgba(61, 220, 132, .24); border-color: rgba(61, 220, 132, .7); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn:focus-visible { outline: none; box-shadow: var(--focus); }
+  .btn.busy { color: transparent; position: relative; }
+  .btn.busy::after {
+    content: ""; position: absolute; width: 18px; height: 18px; border-radius: 50%;
+    border: 2px solid rgba(61, 220, 132, .35); border-top-color: var(--accent); animation: spin .7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .err { min-height: 18px; font-size: 13px; color: #ffb4b4; font-weight: 500; }
+  .err:empty { display: none; }
+  .foot { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--dim-2); }
+  .foot b { color: var(--dim); font-weight: 600; }
+  .check { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--dim); cursor: pointer; user-select: none; min-height: 32px; }
+  .check input { accent-color: var(--blue); width: 18px; height: 18px; margin: 0; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="#161d2a"/>
+      <path d="M16 4l10.4 6v12L16 28 5.6 22V10z" fill="none" stroke="#3ddc84" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="16" cy="16" r="4.2" fill="#3ddc84"/>
+    </svg>
+    <div>
+      <div class="brand-name">Mining Control</div>
+      <div class="brand-rig" id="rig">my-rig</div>
+    </div>
+  </div>
+  <div>
+    <h1>Enter the PIN</h1>
+    <p>Set in the app's Settings → Phone access on the PC.</p>
+  </div>
+  <form id="form" autocomplete="off" novalidate>
+    <label for="pin">PIN</label>
+    <input class="pin" id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="8"
+           autocomplete="current-password" autofocus placeholder="••••" aria-describedby="err" enterkeyhint="go" spellcheck="false">
+    <div class="err" id="err" role="alert" aria-live="polite"></div>
+    <label class="check"><input type="checkbox" id="show"> Show PIN</label>
+    <button class="btn" id="submit" type="submit">Unlock</button>
+  </form>
+  <div class="foot">
+    <span><b>Stays unlocked on this phone</b> for 30 days, home Wi-Fi only.</span>
+    <span>Nothing leaves the LAN — this page is served by the PC itself.</span>
+  </div>
+</main>
+<script src="login.js" defer></script>
+</body>
+</html>

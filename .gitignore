@@ -1,0 +1,7 @@
+settings.json
+settings.backup*
+data/
+logs/
+dev/
+__pycache__/
+*.bak*

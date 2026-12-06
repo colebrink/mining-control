@@ -1,0 +1,310 @@
+{
+  "method": "fullstatus",
+  "rig_name": "my-rig",
+  "bzminer_version": "v100.16",
+  "os_name": "Windows",
+  "architecture": "X64",
+  "used_memory": 14621.02344,
+  "total_memory": 31861.55859,
+  "used_storage": 477815.418,
+  "total_storage": 1214162.992,
+  "cuda_driver_version": 13040,
+  "opencl_driver_version": 0,
+  "processor_count": 12,
+  "cpu_usage": 0.02929560128,
+  "cpu_name": "AMD Ryzen 5 7600X 6-Core Processor",
+  "hdd_name": "C:\\",
+  "ram_name": "TeamGroup",
+  "uptime": "0:22:43:58",
+  "uptime_s": 81838,
+  "intensity": 0,
+  "http_address": "127.0.0.1",
+  "http_port": 4014,
+  "http_enabled": true,
+  "logfile": "",
+  "enable_nvidia": true,
+  "enable_amd": false,
+  "enable_intel": false,
+  "launch_on_boot": false,
+  "verbosity": 3,
+  "update_frequency": 1000,
+  "lock_config": false,
+  "watchdog_restarts": 0,
+  "watchdog_enabled": true,
+  "pools": [
+    {
+      "id": 0,
+      "algorithm": "pearl",
+      "wallet": "YOUR_PRL_WALLET",
+      "url": [
+        "stratum+tcp://us.pearl.herominers.com:1200"
+      ],
+      "username": "my-rig",
+      "lhr_only": false,
+      "test": false,
+      "test_diff": 1,
+      "test_iteration_ms": 120000,
+      "max_connection_retries": 0,
+      "delay_before_connection_retry": 15000,
+      "current_url": "stratum+tcp://us.pearl.herominers.com:1200",
+      "status": 1,
+      "message": "",
+      "uptime": "0d 22h 43m 58s",
+      "uptime_s": 81838,
+      "epoch": 0,
+      "block": 119060,
+      "difficulty": 9007336695791648.0,
+      "pending_solutions": 0,
+      "valid_solutions": 1539,
+      "invalid_solutions": 0,
+      "rejected_solutions": 0,
+      "total_solutions": 1539,
+      "stale_solutions": 0,
+      "average": 1.128326694,
+      "accepted_avg_seconds": 53.17608837,
+      "power": 300.053,
+      "hashrate": 168018151986726.0,
+      "average_latency": 79
+    }
+  ],
+  "devices": [
+    {
+      "name": "NVIDIA GeForce RTX 5070",
+      "index": 256,
+      "uid": "1:0",
+      "cuda": true,
+      "pci_bus_id": 1,
+      "pci_device_id": 0,
+      "vendor": 1,
+      "device_id": "0x",
+      "subsystem_id": "0x417e1458",
+      "lhr": false,
+      "pool": [
+        0
+      ],
+      "hashrate": [
+        124996664515038.0
+      ],
+      "efficiency": [
+        624564864116.0
+      ],
+      "status": [
+        3
+      ],
+      "message": [
+        "Mining"
+      ],
+      "platform": [
+        1
+      ],
+      "average_solutions": [
+        0.8431291087
+      ],
+      "pending_solutions": [
+        0
+      ],
+      "valid_solutions": [
+        1150
+      ],
+      "stale_solutions": [
+        0
+      ],
+      "invalid_solutions": [
+        0
+      ],
+      "rejected_solutions": [
+        0
+      ],
+      "total_solutions": [
+        1150
+      ],
+      "accepted_avg_seconds": [
+        71.16347826
+      ],
+      "uptime": [
+        "0d 22h 43m 58s"
+      ],
+      "uptime_s": [
+        81838
+      ],
+      "current_intensity": [
+        0
+      ],
+      "intensity": [
+        0
+      ],
+      "repair_dag": [
+        false
+      ],
+      "calc_dag_crc": [
+        false
+      ],
+      "ramp_up": [
+        false
+      ],
+      "cooldown_period": [
+        0
+      ],
+      "cpu_validate": [
+        false
+      ],
+      "reset_oc_dag_gen": [
+        false
+      ],
+      "force_opencl": [
+        false
+      ],
+      "dag_dev_ref": [
+        ""
+      ],
+      "total_memory": 12820938752.0,
+      "free_memory": 5003251712.0,
+      "memory_rate": 13801000.0,
+      "clock_rate": 2857000.0,
+      "core_temp": 68.0,
+      "mem_temp": 0.0,
+      "fan": 75.0,
+      "power": 200.134,
+      "oc_fan_speed": [
+        "75"
+      ],
+      "oc_power_limit": [
+        200
+      ],
+      "oc_core_clock_offset": [
+        350
+      ],
+      "oc_memory_clock_offset": [
+        0
+      ],
+      "oc_lock_core_clock": [
+        0
+      ],
+      "oc_lock_memory_clock": [
+        0
+      ],
+      "oc_power_limit_min": 175,
+      "oc_power_limit_max": 300,
+      "oc_power_limit_default": 0
+    },
+    {
+      "name": "NVIDIA GeForce RTX 3060",
+      "index": 4096,
+      "uid": "16:0",
+      "cuda": true,
+      "pci_bus_id": 16,
+      "pci_device_id": 0,
+      "vendor": 1,
+      "device_id": "0x",
+      "subsystem_id": "0x13a7196e",
+      "lhr": false,
+      "pool": [
+        0
+      ],
+      "hashrate": [
+        43021487471688.0
+      ],
+      "efficiency": [
+        430563631258.0
+      ],
+      "status": [
+        3
+      ],
+      "message": [
+        "Mining"
+      ],
+      "platform": [
+        1
+      ],
+      "average_solutions": [
+        0.2851975855
+      ],
+      "pending_solutions": [
+        0
+      ],
+      "valid_solutions": [
+        389
+      ],
+      "stale_solutions": [
+        0
+      ],
+      "invalid_solutions": [
+        0
+      ],
+      "rejected_solutions": [
+        0
+      ],
+      "total_solutions": [
+        389
+      ],
+      "accepted_avg_seconds": [
+        210.3804627
+      ],
+      "uptime": [
+        "0d 22h 43m 58s"
+      ],
+      "uptime_s": [
+        81838
+      ],
+      "current_intensity": [
+        0
+      ],
+      "intensity": [
+        0
+      ],
+      "repair_dag": [
+        false
+      ],
+      "calc_dag_crc": [
+        false
+      ],
+      "ramp_up": [
+        false
+      ],
+      "cooldown_period": [
+        0
+      ],
+      "cpu_validate": [
+        false
+      ],
+      "reset_oc_dag_gen": [
+        false
+      ],
+      "force_opencl": [
+        false
+      ],
+      "dag_dev_ref": [
+        ""
+      ],
+      "total_memory": 12884901888.0,
+      "free_memory": 11382591488.0,
+      "memory_rate": 7301000.0,
+      "clock_rate": 1605000.0,
+      "core_temp": 49.0,
+      "mem_temp": 58.0,
+      "fan": 70.0,
+      "power": 99.919,
+      "oc_fan_speed": [
+        "70"
+      ],
+      "oc_power_limit": [
+        100
+      ],
+      "oc_core_clock_offset": [
+        225
+      ],
+      "oc_memory_clock_offset": [
+        0
+      ],
+      "oc_lock_core_clock": [
+        0
+      ],
+      "oc_lock_memory_clock": [
+        0
+      ],
+      "oc_power_limit_min": 100,
+      "oc_power_limit_max": 170,
+      "oc_power_limit_default": 0
+    }
+  ]
+}
