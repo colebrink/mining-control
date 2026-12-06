@@ -56,9 +56,9 @@ DEFAULTS = {
     # AI mode (ai.py): pause mining and load the local LLM onto the GPUs; back to mining after idle_min unused.
     "ai": {"active": False, "resume_mining": False, "clocks_pending": False, "model": "qwen3:32b", "idle_min": 30,
            "context": 65536, "ollama_url": "http://127.0.0.1:11434",
-           "ollama_exe": "C:\\Users\\me\\AppData\\Local\\Programs\\Ollama\\ollama.exe",
-           "webui_bat": "C:\\Users\\me\\open-webui\\start.bat", "webui_port": 3000, "phone_port": 3080,
-           "comfy_bat": "C:\\Users\\me\\ComfyUI\\start_comfy.bat", "image_port": 7861},
+           "ollama_exe": os.path.join(os.path.expanduser("~"), "AppData", "Local", "Programs", "Ollama", "ollama.exe"),
+           "webui_bat": os.path.join(os.path.expanduser("~"), "open-webui", "start.bat"), "webui_port": 3000, "phone_port": 3080,
+           "comfy_bat": os.path.join(os.path.expanduser("~"), "ComfyUI", "start_comfy.bat"), "image_port": 7861},
     # Screen boost (screenboost.py): lock this card's memory at mem_lock_mhz while its screen is off (SRBMiner only).
     "screen_boost": {"enabled": True, "gpu": "0000:01:00", "mem_lock_mhz": 810, "off_delay_s": 20},
     # Alerts (alerts.py): text me (via the Personal Assistant's Telnyx number) when mining silently stops, a card
