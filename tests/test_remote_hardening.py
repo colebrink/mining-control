@@ -58,7 +58,7 @@ class SessionHardeningTests(unittest.TestCase):
 
     def test_persisted_format_holds_only_digests(self):
         st = SessionStore(self.path, hours=1, clock=Clock())
-        tok = st.create("10.0.0.9", "Mozilla/5.0 (Linux; Android 16; SM-S948B)")
+        tok = st.create("10.0.0.9", "Mozilla/5.0 (Linux; Android 16; Pixel 9)")
         with open(self.path, encoding="utf-8") as f:
             doc = json.load(f)
         self.assertEqual(list(doc), ["sessions"])

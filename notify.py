@@ -38,7 +38,7 @@ def load_config(pa_dir: str = PA_DIR) -> dict:
     finally:
         con.close()
     to = (row[0] if row else "") or ""
-    try:                                   # the assistant stores settings JSON-encoded ("\"+1587...\"")
+    try:                                   # the assistant stores settings JSON-encoded ("\"+1403555...\"")
         decoded = json.loads(to)
         if isinstance(decoded, str):
             to = decoded
